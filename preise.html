@@ -1,0 +1,365 @@
+<!doctype html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Preise | BEAT</title><meta name="description" content="Ein Preis pro Einrichtung: ab 100 € für eine Abteilung, ab 750 € für ein Lehrkrankenhaus, ab 1.000 € für eine Universitätsklinik — alle Fachabteilungen und Nutzer:innen inklusive."><meta name="theme-color" content="#ffffff"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:title" content="Preise | BEAT"><meta property="og:description" content="Ein Preis pro Einrichtung: ab 100 € für eine Abteilung, ab 750 € für ein Lehrkrankenhaus, ab 1.000 € für eine Universitätsklinik — alle Fachabteilungen und Nutzer:innen inklusive."><noscript><style>.calculator,.tour{display:none!important}</style></noscript><link rel="icon" href="logo.png"><link rel="preload" as="font" type="font/woff" href="assets/DMSans_400Regular.woff" crossorigin><link rel="stylesheet" href="assets/style.css"><script defer src="assets/main.js"></script>
+<style>
+/* ── Preisrechner ── */
+.pr-hero { padding: 84px 0 44px; }
+.pr-hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 5.4vw, 62px);
+  line-height: 1.07; letter-spacing: -.02em; }
+.pr-hero h1 em { font-style: italic; color: var(--teal); }
+.pr-hero p { font-size: 18px; color: var(--text); max-width: 640px; margin-top: 20px; }
+/* ── TARIF-TABS ── */
+.tier-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line);
+  border-radius: 18px 18px 0 0; overflow: hidden; background: #fff; margin-top: 44px; }
+.tier-tab { appearance: none; border: none; background: #fff; cursor: pointer; font-family: var(--sans);
+  padding: 18px 14px; text-align: center; border-right: 1px solid var(--line);
+  border-bottom: 3px solid transparent; transition: background .18s, border-color .18s; }
+.tier-tab:last-child { border-right: none; }
+.tier-tab:hover { background: var(--bg); }
+.tier-tab b { display: block; font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.tier-tab span { display: block; font-size: 13.5px; color: var(--text); margin-top: 2px; }
+.tier-tab[aria-selected="true"] { background: rgba(0,123,107,.10); border-bottom-color: var(--teal); }
+.tier-tab[aria-selected="true"] b, .tier-tab[aria-selected="true"] span { color: #047857; }
+/* ── RECHNER ── */
+.calc { display: grid; grid-template-columns: 1fr 400px; gap: 48px; align-items: center;
+  background: var(--bg); border: 1px solid var(--line); border-top: none;
+  border-radius: 0 0 18px 18px; padding: 44px; }
+.calc h2 { font-family: var(--serif); font-weight: 400; font-size: 32px; letter-spacing: -.01em; }
+.scope { display: flex; gap: 9px; align-items: flex-start; background: rgba(0,123,107,.10);
+  border: 1px solid rgba(0,123,107,.28); color: #047857; border-radius: 11px;
+  padding: 11px 14px; margin-top: 16px; font-size: 14px; line-height: 1.45; }
+.scope svg { flex-shrink: 0; margin-top: 3px; }
+.scope > span { flex: 1 1 auto; min-width: 0; }
+.scope strong { font-weight: 600; }
+.feat { list-style: none; margin-top: 24px; display: flex; flex-direction: column; gap: 11px; }
+.feat li { display: flex; gap: 11px; align-items: flex-start; font-size: 15.5px; }
+.feat li svg { flex-shrink: 0; color: var(--teal); margin-top: 5px; }
+.mods-h { font-family: var(--serif); font-weight: 400; font-size: 21px; margin: 34px 0 4px; }
+.mods-sub { font-size: 14px; color: var(--text); margin-bottom: 14px; }
+.mod { display: grid; grid-template-columns: 24px 1fr auto; gap: 14px; align-items: start; width: 100%;
+  text-align: left; appearance: none; font-family: var(--sans); cursor: pointer;
+  background: #fff; border: 1px solid var(--line); border-radius: 13px;
+  padding: 16px 18px; margin-bottom: 10px; transition: border-color .18s, box-shadow .18s, background .18s; }
+.mod:hover { border-color: rgba(0,123,107,.45); }
+.mod[aria-pressed="true"] { border-color: var(--teal); background: rgba(0,123,107,.10); box-shadow: 0 0 0 1px var(--teal) inset; }
+.mod-box { width: 21px; height: 21px; border-radius: 6px; border: 1.8px solid rgba(12,40,63,.22);
+  background: #fff; display: flex; align-items: center; justify-content: center; margin-top: 2px; transition: all .18s; }
+.mod-box svg { opacity: 0; color: #fff; transition: opacity .15s; }
+.mod[aria-pressed="true"] .mod-box { background: var(--teal); border-color: var(--teal); }
+.mod[aria-pressed="true"] .mod-box svg { opacity: 1; }
+.mod > span { min-width: 0; }
+.mod-name, .mod-desc { display: block; }
+.mod-name { font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.mod-desc { font-size: 13.5px; color: var(--text); margin-top: 3px; line-height: 1.5; }
+.mod-price { font-size: 15px; font-weight: 600; color: var(--teal); white-space: nowrap; padding-top: 1px; }
+.mod[data-locked="true"] { cursor: default; opacity: .9; }
+.mod[data-locked="true"]:hover { border-color: var(--line); }
+/* ── SUMMENKARTE ── */
+.total { position: static; background: var(--ink); border-radius: 18px; padding: 32px;
+  color: #fff; box-shadow: 0 20px 48px rgba(12,40,63,.18); }
+.total-h { font-size: 15.5px; font-weight: 600; color: #8fe6ca; }
+.total-amount { font-family: var(--serif); font-weight: 400; font-size: 54px; line-height: 1.05;
+  letter-spacing: -.02em; margin-top: 12px; display: flex; align-items: baseline; gap: 7px; }
+.total-amount small { font-family: var(--sans); font-size: 14px; font-weight: 400; color: rgba(255,255,255,.5); }
+.total-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 0;
+  border-top: 1px solid rgba(255,255,255,.1); font-size: 14.5px; color: rgba(255,255,255,.72); }
+.total-row b { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+.total-rows { margin-top: 22px; }
+.total-note { font-size: 12.5px; color: rgba(255,255,255,.45); line-height: 1.55; margin-top: 16px; }
+.total-cta { display: block; text-align: center; background: var(--teal); color: #fff; text-decoration: none;
+  font-weight: 600; font-size: 15.5px; padding: 15px; border-radius: 11px; margin-top: 22px; transition: background .2s; }
+.total-cta:hover { background: #8fe6ca; }
+.total-print { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%;
+  appearance: none; background: none; border: none; cursor: pointer; font-family: var(--sans);
+  color: rgba(255,255,255,.72); font-size: 14px; padding: 14px 0 2px; transition: color .2s; }
+.total-print:hover { color: #fff; }
+.total-sel { font-size: 13px; color: rgba(255,255,255,.55); margin-top: 14px; line-height: 1.6; }
+.total-sel b { color: rgba(255,255,255,.85); font-weight: 500; }
+/* ── VERGLEICH / HINWEIS ── */
+.hint { display: flex; gap: 14px; align-items: flex-start; background: #fff;
+  border: 1px solid var(--line); border-left: 3px solid var(--teal); border-radius: 12px;
+  padding: 18px 20px; margin-top: 30px; font-size: 14.5px; color: var(--text); line-height: 1.6; }
+.hint svg { flex-shrink: 0; color: var(--teal); margin-top: 3px; }
+.hint strong { color: var(--ink); font-weight: 600; }
+/* ── FAQ ── */
+.faq-sec { padding: 92px 0; }
+.faq-grid { display: grid; grid-template-columns: 300px 1fr; gap: 56px; align-items: start; }
+.faq-grid h2 { font-family: var(--serif); font-weight: 400; font-size: 40px; letter-spacing: -.02em; line-height: 1.1; }
+.faq-item { border-top: 1px solid var(--line); }
+.faq-item:last-child { border-bottom: 1px solid var(--line); }
+.faq-q { width: 100%; appearance: none; background: none; border: none; cursor: pointer; font-family: var(--sans);
+  display: flex; justify-content: space-between; align-items: center; gap: 24px; text-align: left;
+  padding: 22px 0; font-size: 17px; font-weight: 500; color: var(--ink); }
+.faq-q svg { flex-shrink: 0; color: var(--text); transition: transform .25s; }
+.faq-item.open .faq-q svg { transform: rotate(180deg); }
+.faq-a { max-height: 0; overflow: hidden; transition: max-height .3s ease; }
+.faq-item.open .faq-a { max-height: 520px; }
+.faq-a p { font-size: 15.5px; color: var(--text); padding-bottom: 24px; max-width: 70ch; }
+.faq-a p + p { padding-top: 0; margin-top: -10px; }
+@media (max-width: 1000px){
+.calc { grid-template-columns: 1fr; gap: 34px; padding: 32px 24px; }
+.total { position: static; }
+.faq-grid { grid-template-columns: 1fr; gap: 24px; }
+}
+@media (max-width: 680px){
+.pr-hero { padding: 52px 0 32px; }
+.tier-tabs { grid-template-columns: repeat(2, 1fr); border-radius: 16px 16px 0 0; }
+.tier-tab:nth-child(2) { border-right: none; }
+.tier-tab:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+.tier-tab[aria-selected="true"] { border-bottom-color: var(--teal); }
+.total-amount { font-size: 44px; }
+}
+/* Anpassung an den Seitenrahmen */
+.pr-hero{padding:clamp(70px,7.5vw,110px) 0 44px}
+.pr-hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.8rem,4.15vw,4.4rem);letter-spacing:-.046em;line-height:1.14}
+.pr-hero h1 em{color:var(--teal);font-style:italic}
+.pr-hero p{font-size:clamp(1.09rem,1.39vw,1.29rem);line-height:1.58;color:var(--text);max-width:680px;margin-top:22px}
+.calc,.tier-tabs{max-width:none}
+.faq-sec{padding-block:clamp(65px,7vw,112px)}
+.faq-sec h2{font-family:var(--serif);font-weight:400}
+.cta{display:none}
+.calc{align-items:stretch;padding:clamp(30px,3.6vw,52px)}
+.total{align-self:stretch;display:flex;flex-direction:column}
+.total .total-rows{margin-top:26px}
+.total .total-sel{margin-top:auto;padding-top:22px}
+.total .total-cta{margin-top:18px}
+@media(max-width:900px){.total{align-self:auto}}
+</style>
+</head><body class="p-preise"><a href="#main" class="skip">Zum Inhalt</a><header><div class="wrap bar"><a class="brand" href="index.html" aria-label="BEAT Startseite"><img src="assets/logo-wide.png" alt="BEAT" width="336" height="282" class="logo"></a>
+ <nav id="navigation" aria-label="Hauptnavigation"><div class="navdrop"><button type="button" class="drop" aria-expanded="false">Lösungen<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="dropdown" hidden><a class="dlink" href="weiterbildung.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3H3v6a5 5 0 0 0 10 0V3h-1M8 14v2a5.5 5.5 0 0 0 11 0v-4m0 0a2.5 2.5 0 1 1 0-5 2.5 2.5 0 1 1 0 5ZM5 2v2m6-2v2"/></svg>Ärztliche Weiterbildung</a><a class="dlink" href="klinikverbunde.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4Q6 2 8 2h8q2 0 2 2v17M2 21V10h4m12 0h4v11M1 21h22M10 21v-5h4v5M12 6v5m-2.5-2.5h5"/></svg>Klinikverbünde</a><a class="dlink" href="fakultaeten.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 9 11-6 11 6-11 6L1 9Zm5 3v5q6 5 12 0v-5M22 10v7"/></svg>Universitäten & Fakultäten</a><a class="dlink" href="studierende.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9l2 .3M6 13l2 .3"/></svg>Studierende</a></div></div><a class="" href="produkttour.html">Produkttour</a><a class="" href="wirtschaftlichkeit.html">Wirtschaftlichkeit</a><a class="" href="preise.html">Preise</a><div class="navdrop"><button type="button" class="drop" aria-expanded="false">Unternehmen<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="dropdown" hidden><a class="dlink" href="ueber-uns.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21q0-7 8-7t8 7"/></svg>Über BEAT</a><a class="dlink" href="funktionsbeschreibung.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h3"/></svg>Funktionsbeschreibung</a><a class="dlink" href="it-datenschutz.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c2.5 2 5 3 9 4 0 9-2 13-9 16-7-3-9-7-9-16 4-1 6.5-2 9-4Zm-4 10 3 3 5-6"/></svg>IT & Datenschutz</a><a class="dlink" href="mailto:support@beat.education"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a4 4 0 0 1-4 4h-7l-6 4v-5a4 4 0 0 1-2-3V7a4 4 0 0 1 4-4h11a4 4 0 0 1 4 4ZM7 8h9M7 12h6"/></svg>Kontakt & Support</a></div></div><a class="appmobile" href="https://app.beat.education/">Zur App</a></nav>
+ <div class="topactions"><a class="app" href="https://app.beat.education/">Zur App</a><a class="btn small" href="mailto:support@beat.education">Demo anfragen</a><button class="menu" aria-label="Menü öffnen" aria-controls="navigation" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div></div></header><main id="main"><section class="pr-hero">
+  <div class="wrap">
+    <div class="eyebrow">Preise</div>
+    <h1>Was kostet BEAT <em>für Ihr Haus?</em></h1>
+    <p>Wählen Sie Ihre Einrichtung und die gewünschten Module. Der Rechner zeigt die monatlichen Gesamtkosten und den Betrag für sechs oder zwölf Monate. Ein Preis pro Einrichtung — unabhängig von der Zahl der Nutzer:innen.</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="tier-tabs" role="tablist" aria-label="Lizenzart">
+    <button class="tier-tab" role="tab" data-tier="abteilung" aria-selected="false"><b>Abteilung</b><span>ab 100 €</span></button>
+    <button class="tier-tab" role="tab" data-tier="haus" aria-selected="true"><b>Lehrkrankenhaus</b><span>ab 750 €</span></button>
+    <button class="tier-tab" role="tab" data-tier="uni" aria-selected="false"><b>Universitätsklinik</b><span>ab 1.000 €</span></button>
+    <button class="tier-tab" role="tab" data-tier="verbund" aria-selected="false"><b>Klinikverbund</b><span>Individuell</span></button>
+  </div>
+
+  <div class="calc">
+    <div>
+      <h2 id="tierName">Lehrkrankenhaus</h2>
+
+      <div class="scope">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <span id="tierScope"></span>
+      </div>
+
+      <ul class="feat" id="tierFeat"></ul>
+
+      <h3 class="mods-h">Optionale Module</h3>
+      <p class="mods-sub">Zum Lizenzpreis zuschaltbar — jederzeit, auch später.</p>
+
+      <button type="button" class="mod" id="modWb" aria-pressed="false">
+        <span class="mod-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <span>
+          <span class="mod-name">Ärztliche Weiterbildung</span>
+          <span class="mod-desc">Weiterbildungslogbuch mit WBO-Richtzahlen, Feedback und digitales Weiterbildungsgespräch für Weiterbildungsbefugte.</span>
+        </span>
+        <span class="mod-price" id="priceWb">+ 250 €</span>
+      </button>
+
+      <button type="button" class="mod" id="modCm" aria-pressed="false">
+        <span class="mod-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <span>
+          <span class="mod-name">CanMEDS</span>
+          <span class="mod-desc">Die acht ärztlichen Rollen nach Beschluss des 130. Deutschen Ärztetags: Rollen-Radar, Rückmeldungen und jährliche Rollenbestätigung.</span>
+        </span>
+        <span class="mod-price" id="priceCm">+ 250 €</span>
+      </button>
+    </div>
+
+    <aside class="total">
+      <div class="total-h">Gesamtpreis für Ihre Auswahl</div>
+      <div class="total-amount"><span id="totalMonth">750 €</span><small>/ Monat</small></div>
+      <div class="total-rows" id="totalRows">
+        <div class="total-row"><span>6 Monate</span><b id="total6">4.500 €</b></div>
+        <div class="total-row"><span>12 Monate</span><b id="total12">9.000 €</b></div>
+      </div>
+      <p class="total-sel" id="totalSel"></p>
+      <p class="total-note" id="totalNote">Alle Preise netto zzgl. gesetzlicher Umsatzsteuer. Die Zeiträume dienen als Rechenbeispiele und sind keine Mindestlaufzeit.</p>
+      <a class="total-cta" id="totalCta" href="mailto:support@beat.education">Angebot anfragen</a>
+      <button type="button" class="total-print" onclick="window.print()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+        Auswahl drucken / PDF
+      </button>
+    </aside>
+  </div>
+</div>
+
+<section class="faq-sec">
+  <div class="wrap faq-grid">
+    <h2>Häufige Fragen</h2>
+    <div>
+      <div class="faq-item">
+        <button class="faq-q">Ab wann lohnt sich die Hauslizenz?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="faq-a"><p>Ab acht Fachabteilungen. Acht Einzellizenzen kosten 800 € netto im Monat, die Hauslizenz 750 € — und enthält zusätzlich hausweite Statistiken, Einführung und Support. Vor allem aber entfällt die Grenze: Jede weitere Fachabteilung ist ohne Aufpreis eingeschlossen.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Gilt der Preis wirklich für das ganze Haus?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="faq-a"><p>Ja. Die Lizenz für das Lehrkrankenhaus und die für die Universitätsklinik gelten für die gesamte Einrichtung — jede Fachabteilung, jede Klinik, jede Nutzer:in ist eingeschlossen. Es gibt keine Staffelung nach Köpfen und keine Nachberechnung, wenn eine weitere Abteilung dazukommt.</p><p>Nur die Abteilungslizenz ist auf eine einzelne Fachabteilung begrenzt. Externe akademische Lehrkrankenhäuser einer Universitätsklinik werden gesondert vereinbart.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Was ist in der Universitätslizenz enthalten?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="faq-a"><p>Alle Leistungen der Hauslizenz, dazu universitätsweite EPA-Auswertung über alle Kliniken, das digitale PJ-Gespräch mit EPA-Inklusion und die Terminverwaltung durch die Lehrorganisation — etwa durch MFAs oder das Studiendekanat. Die Anbindung externer akademischer Lehrkrankenhäuser ist gegen Aufpreis möglich.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Warum ein eigenes Modul für CanMEDS?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="faq-a"><p>Der 130. Deutsche Ärztetag hat am 15. Mai 2026 die Novelle der (Muster-)Weiterbildungsordnung beschlossen. Die bisherige Aufteilung in Methoden- und Handlungskompetenzen entfällt: „An ihre Stelle treten acht Rollen, die grundlegende ärztliche Haltungen bündeln." Jede dieser Rollen soll von den Weiterbildungsbefugten als Ganzes bestätigt werden, zum Beispiel im jährlichen Weiterbildungsgespräch.</p><p>Das Modul bildet genau diesen Ablauf ab: Rollenprofil je Person, Rückmeldungen auf die einzelnen Rollen und die jährliche Bestätigung. Häuser, die noch nach der alten Systematik arbeiten, buchen es später dazu.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Sind sechs Monate eine Mindestlaufzeit?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="faq-a"><p>Nein. Die Beträge für sechs und zwölf Monate sind reine Rechenbeispiele für Ihre Budgetplanung. Laufzeit, Start und Umfang werden im individuellen Angebot vereinbart. Ein Start mit einer einzelnen Abteilung ist möglich; weitere Abteilungen können später hinzukommen.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Was kostet die persönliche Demo?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="faq-a"><p>Nichts. Die 20-minütige Vorstellung ist kostenlos, die interaktive Produkttour braucht weder Konto noch E-Mail-Adresse.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="close"><div class="wrap">
+<div><h2>Was kostet Ihr Team heute Zeit?</h2>
+<p>Bringen Sie einen typischen Ablauf mit. In 20 Minuten zeigen wir, welche Schritte Ihr Team mit BEAT zusammenlegen kann.</p></div>
+<a class="btn" href="mailto:support@beat.education"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v4M18 3v4M3 10h18M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 14h2m4 0h3m-9 3h2"/></svg>Demo anfragen</a></div></section></main><footer><div class="wrap"><div class="footcols"><div><p class="footclaim">Bedside Education and Teaching</p><a class="fmail" href="mailto:support@beat.education">support@beat.education</a></div><div><strong>Lösungen</strong><a class="" href="weiterbildung.html">Ärztliche Weiterbildung</a><a class="" href="klinikverbunde.html">Klinikverbünde</a><a class="" href="fakultaeten.html">Universitäten & Fakultäten</a><a class="" href="studierende.html">Studierende</a></div><div><strong>BEAT</strong><a class="" href="produkttour.html">Produkttour</a><a class="" href="wirtschaftlichkeit.html">Wirtschaftlichkeit</a><a class="" href="preise.html">Preise</a><a class="" href="mailto:support@beat.education">Demo anfragen</a></div><div><strong>Unternehmen</strong><a class="" href="ueber-uns.html">Über BEAT</a><a class="" href="funktionsbeschreibung.html">Funktionsbeschreibung</a><a class="" href="it-datenschutz.html">IT & Datenschutz</a><a class="" href="mailto:support@beat.education">Kontakt & Support</a></div></div><div class="legal"><span>© 2026 BEAT GmbH · Münster</span><a class="" href="impressum.html">Impressum</a><a class="" href="datenschutz.html">Datenschutz</a><a class="" href="https://app.beat.education/">Zur App</a></div></div></footer><script>
+(function(){
+  var TIERS = {
+    abteilung: {
+      name: 'Eine Lehrabteilung', base: 100, add: 50,
+      scope: 'Gilt für <strong>eine Fachabteilung</strong> · unbegrenzt viele Nutzer:innen',
+      feat: ['Terminbuchung, Check-in und Lehrnachweise',
+             'Digitales Logbuch, EPAs und bidirektionales Feedback',
+             'Statistiken für eine Abteilung',
+             'Export der Lehrnachweise'],
+      hint: '<strong>Mehrere Abteilungen im selben Haus?</strong> Ab acht Abteilungen ist die Hauslizenz günstiger — und ohne Mengenbegrenzung.'
+    },
+    haus: {
+      name: 'Lehrkrankenhaus', base: 750, add: 250,
+      scope: 'Gilt für <strong>das gesamte Haus</strong> — alle Fachabteilungen inklusive, unbegrenzt viele Nutzer:innen',
+      feat: ['Alle Funktionen der Abteilungslizenz',
+             'Beliebig viele Fachabteilungen an einem Haus',
+             'Hausweite Statistiken und KI-Diktierfunktion',
+             'Einführung und Support'],
+      hint: '<strong>Ein Haus, ein Preis.</strong> Es gibt keine Staffelung nach Köpfen und keine Nachberechnung, wenn eine weitere Fachabteilung dazukommt.'
+    },
+    uni: {
+      name: 'Universitätsklinik', base: 1000, add: 500,
+      scope: 'Gilt für <strong>die gesamte Universitätsklinik</strong> — alle Kliniken und Fachabteilungen inklusive, unbegrenzt viele Nutzer:innen',
+      feat: ['Alle Leistungen der Hauslizenz',
+             'Universitätsweite EPA-Auswertung über alle Kliniken',
+             'Digitale PJ-Gespräche mit EPA-Inklusion',
+             'Terminverwaltung durch die Lehrorganisation',
+             'Externe akademische Lehrkrankenhäuser gegen Aufpreis'],
+      hint: '<strong>Fakultät und Klinikum in einem.</strong> Externe akademische Lehrkrankenhäuser werden gesondert vereinbart — die eigenen Kliniken sind vollständig eingeschlossen.'
+    },
+    verbund: {
+      name: 'Klinikverbund', base: null, add: null,
+      scope: 'Gilt für <strong>alle beteiligten Häuser</strong> — Umfang nach Standorten und Fachabteilungen',
+      feat: ['Rotationen über Standorte hinweg lückenlos nachweisen',
+             'Rollen und Zuständigkeiten je Haus',
+             'Verbundweite Auswertung je Leistungsgruppe',
+             'Individuell geplante Einführung'],
+      hint: '<strong>Leistungsgruppen nach KHVVG.</strong> Wer Weiterbildung über Standorte verteilt, muss sie auch über Standorte belegen können — der Verbundvertrag bildet genau das ab.'
+    }
+  };
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tier-tab'));
+  var el = {
+    name: document.getElementById('tierName'), scope: document.getElementById('tierScope'),
+    feat: document.getElementById('tierFeat'), hint: document.getElementById('tierHint'),
+    wb: document.getElementById('modWb'), cm: document.getElementById('modCm'),
+    pWb: document.getElementById('priceWb'), pCm: document.getElementById('priceCm'),
+    month: document.getElementById('totalMonth'), t6: document.getElementById('total6'),
+    t12: document.getElementById('total12'), rows: document.getElementById('totalRows'),
+    sel: document.getElementById('totalSel'), note: document.getElementById('totalNote'),
+    cta: document.getElementById('totalCta')
+  };
+
+  var state = { tier: 'haus', wb: false, cm: false };
+
+  function eur(n){ return n.toLocaleString('de-DE') + ' €'; }
+
+  function readUrl(){
+    var q = new URLSearchParams(location.search);
+    var t = q.get('typ');
+    if (t && TIERS[t]) state.tier = t;
+    state.wb = q.get('wb') === '1';
+    state.cm = q.get('cm') === '1';
+  }
+
+  function writeUrl(){
+    var q = 'typ=' + state.tier + '&wb=' + (state.wb ? 1 : 0) + '&cm=' + (state.cm ? 1 : 0);
+    history.replaceState(null, '', location.pathname + '?' + q);
+  }
+
+  var CHECK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  function render(){
+    var t = TIERS[state.tier];
+
+    tabs.forEach(function(b){ b.setAttribute('aria-selected', String(b.dataset.tier === state.tier)); });
+
+    el.name.textContent = t.name;
+    el.scope.innerHTML = t.scope;
+    el.feat.innerHTML = t.feat.map(function(f){ return '<li>' + CHECK + '<span>' + f + '</span></li>'; }).join('');
+    if (el.hint) el.hint.innerHTML = t.hint;
+
+    el.wb.setAttribute('aria-pressed', String(state.wb));
+    el.cm.setAttribute('aria-pressed', String(state.cm));
+
+    var individuell = t.base === null;
+    el.wb.dataset.locked = el.cm.dataset.locked = String(individuell);
+    el.pWb.textContent = individuell ? 'Nach Umfang' : '+ ' + eur(t.add);
+    el.pCm.textContent = individuell ? 'Nach Umfang' : '+ ' + eur(t.add);
+
+    var picked = [];
+    if (state.wb) picked.push('Ärztliche Weiterbildung');
+    if (state.cm) picked.push('CanMEDS');
+
+    if (individuell) {
+      el.month.textContent = 'Auf Anfrage';
+      el.rows.style.display = 'none';
+      el.note.textContent = 'Wir erstellen ein Angebot für die beteiligten Häuser mit den ausgewählten Modulen.';
+      el.cta.textContent = 'Angebot anfragen';
+    } else {
+      var sum = t.base + (state.wb ? t.add : 0) + (state.cm ? t.add : 0);
+      el.month.textContent = eur(sum);
+      el.rows.style.display = '';
+      el.t6.textContent = eur(sum * 6);
+      el.t12.textContent = eur(sum * 12);
+      el.note.textContent = 'Alle Preise netto zzgl. gesetzlicher Umsatzsteuer. Die Zeiträume dienen als Rechenbeispiele und sind keine Mindestlaufzeit.';
+      el.cta.textContent = 'Angebot anfragen';
+    }
+
+    el.sel.innerHTML = '<b>' + t.name + '</b>' + (picked.length ? ' + ' + picked.join(' + ') : ' · ohne Zusatzmodule');
+
+    var body = 'Guten Tag,%0D%0A%0D%0Awir interessieren uns für BEAT.%0D%0A%0D%0ALizenz: ' +
+      encodeURIComponent(t.name) + '%0D%0AModule: ' + encodeURIComponent(picked.length ? picked.join(', ') : 'keine') +
+      (individuell ? '' : '%0D%0AMonatlich: ' + encodeURIComponent(el.month.textContent)) +
+      '%0D%0A%0D%0ABitte senden Sie uns ein Angebot.%0D%0A';
+    el.cta.href = 'mailto:support@beat.education?subject=' +
+      encodeURIComponent('Angebotsanfrage BEAT — ' + t.name) + '&body=' + body;
+
+    writeUrl();
+  }
+
+  tabs.forEach(function(b){
+    b.addEventListener('click', function(){ state.tier = b.dataset.tier; render(); });
+  });
+  el.wb.addEventListener('click', function(){ if (TIERS[state.tier].base === null) return; state.wb = !state.wb; render(); });
+  el.cm.addEventListener('click', function(){ if (TIERS[state.tier].base === null) return; state.cm = !state.cm; render(); });
+
+  document.querySelectorAll('.faq-q').forEach(function(q){
+    q.addEventListener('click', function(){ q.parentElement.classList.toggle('open'); });
+  });
+
+  readUrl();
+  render();
+})();
+</script></body></html>
