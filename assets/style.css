@@ -368,3 +368,11 @@ input:not([type=checkbox]),textarea,select{min-width:0;max-width:100%}
 /* ── Fuß: Name als Schriftzug statt Bildmarke ── */
 .footcols .footclaim{font-size:1.12rem;line-height:1.45;color:#e3eef4;max-width:24ch}
 .footcols .brand .logo{display:none}
+
+/* ── Sprachumschalter ── */
+.lang{display:flex;align-items:center;gap:2px;border:1px solid var(--stroke);border-radius:8px;
+  padding:2px;font-size:.82rem;font-weight:700;line-height:1;flex:none}
+.lang a{padding:7px 9px;border-radius:6px;color:var(--text);letter-spacing:.02em}
+.lang a:hover{color:var(--teal)}
+.lang a[aria-current=true]{background:var(--sea);color:var(--green)}
+@media(max-width:700px){.lang{font-size:.76rem;padding:1px}.lang a{padding:6px 7px}}
