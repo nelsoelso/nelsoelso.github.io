@@ -284,7 +284,7 @@ input:not([type=checkbox]),textarea,select{min-width:0;max-width:100%}
 
 .bigshot,.capture{display:block;border-radius:16px;box-shadow:0 10px 38px #12385412;border:1px solid #dfe7ea;overflow:auto;background:#f6f8fb;margin:28px auto 16px}.bigshot img,.capture img{display:block;width:100%;height:auto}.bigshot{max-width:1040px}.bigshot+.minor,.capture+.minor{text-align:center}.statline,.shotintro{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin:36px 0;font-size:1.08rem;line-height:1.55}.statline strong{font:400 clamp(2.4rem,4vw,4rem) Lora,serif;letter-spacing:-.05em;display:block;color:var(--teal);margin-bottom:10px}.statline>div{border-top:1px solid #bed3d1;padding-top:22px}.evidence{border-bottom:1px solid var(--line)}.evidence .minor{max-width:920px}.wash .story{padding-bottom:22px}.shotintro{grid-template-columns:1fr 1fr;margin:0;gap:6%}.shotintro h2{font-size:clamp(1.7rem,3vw,2.95rem)}.shotintro p{margin:0 0 16px}.capture{width:fit-content;max-width:100%;cursor:zoom-in}.capture img{width:auto;max-width:100%}#preview{padding:4%}#returnShot{margin-bottom:22px}#exercise{scroll-margin:88px}.metric{font-weight:bold;color:var(--teal)}.ecoLink{text-align:center;padding:0 0 50px}
 @media(min-width:1031px) and (max-width:1130px){nav{gap:12px;font-size:.88rem}.bar{gap:10px}.topactions{gap:12px}}
-@media(max-width:750px){.shotintro,.statline{grid-template-columns:1fr;gap:18px}.statline>div{padding-top:15px}#preview{padding:24px 15px}.shotintro .eyebrow{margin-bottom:10px}.capture img,.bigshot img{width:auto;min-width:100%;max-width:none}.capture,.bigshot{width:100%;overflow-x:auto}.capture+.minor:before,.bigshot+.minor:before{content:'Zum Lesen seitlich wischen. '}.capture+.minor,.bigshot+.minor{text-align:left}}
+@media(max-width:750px){.shotintro,.statline{grid-template-columns:1fr;gap:18px}.statline>div{padding-top:15px}#preview{padding:24px 15px}.shotintro .eyebrow{margin-bottom:10px}.capture img,.bigshot img{width:100%;min-width:0;max-width:100%;height:auto}.capture,.bigshot{width:100%;overflow-x:hidden}.capture+.minor,.bigshot+.minor{text-align:left}}
 
 
 .solution{gap:5%;grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr)}
@@ -376,3 +376,5 @@ input:not([type=checkbox]),textarea,select{min-width:0;max-width:100%}
 .lang a:hover{color:var(--teal)}
 .lang a[aria-current=true]{background:var(--sea);color:var(--green)}
 @media(max-width:700px){.lang{font-size:.76rem;padding:1px}.lang a{padding:6px 7px}}
+
+@media(max-width:900px){.bigshot img{max-width:440px;margin-left:auto;margin-right:auto}}
