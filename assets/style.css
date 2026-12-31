@@ -394,10 +394,8 @@ input:not([type=checkbox]),textarea,select{min-width:0;max-width:100%}
 .democopy small{margin-top:16px;color:#c3d2dc;font-size:.88rem}
 .demoshot{position:absolute;left:37%;right:0;top:40px;bottom:0;border-radius:12px 0 0;overflow:hidden;background:#fff}
 .demoshot img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:left top}
-.demoplay{position:absolute;left:50%;top:80%;width:84px;height:84px;margin:-42px 0 0 -42px}
-.demoplay svg{display:block;box-sizing:border-box;width:100%;height:100%;padding:18px;border-radius:50%;background:var(--teal);color:#fff;box-shadow:0 0 0 8px #ffffffb3,0 12px 34px #0c283f59}
 .demo-on .tourtabs{position:static}
 @media(max-height:860px) and (min-width:851px){.democard{height:640px}}
-@media(max-width:850px){.democard{height:720px}.democopy{width:auto;right:0;bottom:auto;padding:30px 24px 0}.democopy .btn{width:100%}.demoshot{left:22px;top:392px}.demoplay{width:68px;height:68px;margin:-34px 0 0 -34px;top:74%}.demoplay svg{padding:14px}}
+@media(max-width:850px){.democard{height:720px}.democopy{width:auto;right:0;bottom:auto;padding:30px 24px 0}.democopy .btn{width:100%}.demoshot{left:22px;top:392px}}
 @media(max-width:700px){.demobox{width:calc(100% - 20px)}.democard{height:690px}}
 /*/klickdemo*/
