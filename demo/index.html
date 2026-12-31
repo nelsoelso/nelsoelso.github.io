@@ -102,14 +102,19 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width
  .foot{display:none;font-size:13px;line-height:1.35}
  body:not(.live) .foot{display:block}body:not(.live) .say{display:none}
 }
+/* Eingebettet auf der Website: kein eigener Kopf, füllt den Kasten */
+.embed .top{display:none}.embed .foot a,.embed .dot{display:none}
+@media(min-width:761px){.embed main{padding:22px 24px 14px;max-width:none}.embed .panel{max-width:1240px;margin:0 auto}}
+@media(max-width:760px){.embed .foot{display:none!important}}
 </style>
 </head>
 <body>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.className='embed'</script>
 <header class="top"><a href="../produkttour.html" aria-label="Zurück zur Website" style="display:flex"><img src="logo-wide.webp" alt="BEAT, Bedside Education and Teaching" width="54" height="46"></a><p>Ärztliche Weiterbildung</p><a class="cta" href="mailto:support@beat.education?subject=Demo%20BEAT%20Weiterbildung">Demo anfragen</a></header>
 <main>
  <div class="stage" id="stage">
   <div class="frame" id="frame">
-   <iframe id="app" src="app.html" title="BEAT-Anwendung mit fiktiven Daten" tabindex="-1"></iframe>
+   <iframe id="app" src="app.html?v=d9a6ca69" title="BEAT-Anwendung mit fiktiven Daten" tabindex="-1"></iframe>
    <section class="over" id="cover">
     <h1>Wer kann was? Und wer braucht noch was?</h1>
     <p>Begleiten Sie eine Weiterbildungsleiterin durch BEAT. Schauen Sie zu, oder klicken Sie selbst.</p>
@@ -137,7 +142,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width
     <button class="ic" id="full" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
    </div>
   </div>
-  <p class="foot">Echte BEAT-Oberfläche. Klinik, Personen und Daten sind erfunden, das Diktat ist nachgestellt. Verfügbare Funktionen hängen von Lizenz und Modulen ab. <a href="https://beat.education/impressum.html">Impressum</a> · <a href="https://beat.education/datenschutz.html">Datenschutz</a></p>
+  <p class="foot">Echte BEAT-Oberfläche. Klinik, Personen und Daten sind erfunden, das Diktat ist nachgestellt. Verfügbare Funktionen hängen von Lizenz und Modulen ab. <a href="https://beat.education/impressum.html">Impressum</a><span class="dot"> · </span><a href="https://beat.education/datenschutz.html">Datenschutz</a></p>
  </div>
 </main>
 <script>
@@ -207,6 +212,11 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText('support@bea
 if(document.fullscreenEnabled)$('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>note('Vollbild ist hier nicht möglich.'))};else $('full').hidden=true;
 addEventListener('keydown',e=>{if([' ','ArrowRight','ArrowLeft'].includes(e.key)&&!(e.key===' '&&e.target.closest('button,a'))){e.preventDefault();key(e.key)}});
 const ro=new ResizeObserver(layout);ro.observe(stage);layout();ui();
+// Eingebettet: die Website startet und hält an
+if(document.documentElement.className==='embed'){
+  addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.beatPlayer==='pause'&&playing)send('pause')});
+  start(true);const t=setInterval(()=>{if(cur>=0){clearInterval(t);parent.postMessage({beatPlayer:'live'},'*')}},60);
+}
 // Die App kann vor diesem Skript fertig sein: nachfragen, bis sie antwortet
 const hi=setInterval(()=>ready?clearInterval(hi):send('hello'),200);
 }

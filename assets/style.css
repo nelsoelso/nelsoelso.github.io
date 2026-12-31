@@ -380,18 +380,24 @@ input:not([type=checkbox]),textarea,select{min-width:0;max-width:100%}
 @media(max-width:900px){.bigshot img{max-width:440px;margin-left:auto;margin-right:auto}}
 /*klickdemo*/
 .demobox{padding-top:clamp(28px,4vw,56px)}
-.democard{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);background:var(--ink);color:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #0c283f26}
-.democopy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(26px,3.4vw,52px)}
+.democard{position:relative;height:740px;background:var(--ink);color:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #0c283f26}
+.democard iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s}
+.democard.live iframe{opacity:1}
+.demoposter{position:absolute;inset:0;display:block;transition:opacity .35s}
+.democard.live .demoposter{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.democopy{position:absolute;left:0;top:0;bottom:0;width:37%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 36px 0 clamp(26px,3.6vw,54px)}
 .democopy .eyebrow{color:#6fe0c9;margin-bottom:18px}
-.democopy strong{font:400 clamp(1.75rem,2.5vw,2.55rem)/1.18 var(--serif);letter-spacing:-.035em;text-wrap:balance}
+.democopy strong{font:400 clamp(1.7rem,2.35vw,2.3rem)/1.18 var(--serif);letter-spacing:-.035em;text-wrap:balance}
 .demotext{margin-top:16px;color:#c3d2dc;font-size:1.06rem;text-wrap:pretty}
 .democopy .btn{margin-top:26px}.democopy .btn svg{width:22px;height:22px}
-.democard:hover .btn{background:#008d7a}
+.demoposter:hover .btn{background:#008d7a}
 .democopy small{margin-top:16px;color:#c3d2dc;font-size:.88rem}
-.demoshot{position:relative;display:block;margin:clamp(20px,2.6vw,40px) 0 0;border-radius:12px 0 0;overflow:hidden;background:#fff;min-height:100%}
-.demoshot img{display:block;width:100%;height:100%;object-fit:cover;object-position:left top}
-.demoplay{position:absolute;inset:60% 0 0;display:grid;place-items:center}
-.demoplay svg{box-sizing:border-box;width:84px;height:84px;padding:18px;border-radius:50%;background:var(--teal);color:#fff;box-shadow:0 0 0 8px #ffffffb3,0 12px 34px #0c283f59;transition:transform .2s}
-.democard:hover .demoplay svg{transform:scale(1.06)}
-@media(max-width:850px){.democard{grid-template-columns:minmax(0,1fr)}.demoshot{margin:0 0 0 22px;min-height:0;height:270px}.democopy{padding-bottom:28px}.democopy .btn{width:100%}.demoplay svg{width:68px;height:68px;padding:14px}}
+.demoshot{position:absolute;left:37%;right:0;top:40px;bottom:0;border-radius:12px 0 0;overflow:hidden;background:#fff}
+.demoshot img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:left top}
+.demoplay{position:absolute;left:50%;top:80%;width:84px;height:84px;margin:-42px 0 0 -42px}
+.demoplay svg{display:block;box-sizing:border-box;width:100%;height:100%;padding:18px;border-radius:50%;background:var(--teal);color:#fff;box-shadow:0 0 0 8px #ffffffb3,0 12px 34px #0c283f59}
+.demo-on .tourtabs{position:static}
+@media(max-height:860px) and (min-width:851px){.democard{height:640px}}
+@media(max-width:850px){.democard{height:720px}.democopy{width:auto;right:0;bottom:auto;padding:30px 24px 0}.democopy .btn{width:100%}.demoshot{left:22px;top:392px}.demoplay{width:68px;height:68px;margin:-34px 0 0 -34px;top:74%}.demoplay svg{padding:14px}}
+@media(max-width:700px){.demobox{width:calc(100% - 20px)}.democard{height:690px}}
 /*/klickdemo*/
