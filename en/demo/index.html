@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEAT demo: specialty training</title>
+<meta name="description" content="Who can do what, and who still needs what? Specialty training with BEAT, to watch or click through yourself.">
+<link rel="icon" href="logo.webp">
+<style>
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:Lora;src:url(fonts/lora-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Lora;src:url(fonts/lora-500.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--navy:#0c283f;--deep:#081c2d;--teal:#007b6b;--mint:#6fe0c9;--ink:#fff;--soft:#c3d2dc;--line:#29475e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{color-scheme:light;background:var(--navy);color:var(--ink);font:16px/1.5 "DM Sans",Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:10px;background:var(--teal);color:#fff;font-weight:700;text-decoration:none;transition:background .2s}
+.cta:hover{background:#00695d}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;border:1px solid #7f98a9;font-weight:600;transition:background .2s}
+.ghost:hover{background:rgba(255,255,255,.1)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Kopf */
+.top{flex:none;display:flex;align-items:center;gap:16px;background:#fff;color:var(--navy);padding:6px max(20px,calc((100vw - 1240px)/2))}
+.top img{height:46px;width:auto;display:block}
+.top p{margin:0;flex:1;font-weight:600;font-size:15px}
+.top .cta{min-height:44px;padding:0 18px;font-size:15px}
+
+/* Bühne */
+main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:1280px;margin:auto;padding:18px 20px 14px}
+.stage{position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center}
+.frame{position:relative;overflow:hidden;border-radius:14px;background:#eef3f6;box-shadow:0 24px 60px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.14)}
+.frame iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;transition:transform .95s cubic-bezier(.4,.05,.15,1);background:#fff}
+.over{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:clamp(20px,5vw,64px);background:linear-gradient(90deg,rgba(8,28,45,.97) 0%,rgba(8,28,45,.93) 48%,rgba(8,28,45,.62) 100%);overflow:auto;transition:opacity .4s}
+.over>*{max-width:600px;margin:0}
+.over::before,.over::after{content:"";flex:1 0 0}
+.over h1,.over h2{font:400 clamp(30px,4.6vw,52px)/1.1 Lora,Georgia,serif;letter-spacing:-.01em;text-wrap:balance}
+.over p{font-size:clamp(16px,1.6vw,18px);color:#dbe6ed;max-width:500px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.over .cta{min-height:54px;padding:0 26px;font-size:17px}.over .ghost{min-height:54px}
+.over .cta[aria-busy=true]{opacity:.75}
+.mail{font-size:15px!important}.mail button{text-decoration:underline;text-underline-offset:3px;font-weight:600;color:#fff;min-height:32px}
+.note{position:absolute;left:50%;top:14px;pointer-events:none;transform:translateX(-50%);z-index:3;background:var(--deep);color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;width:max-content;max-width:calc(100% - 24px);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+
+/* Bedienung */
+.panel{flex:none;width:100%;padding-top:14px}
+.chap{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0;padding:0;list-style:none}
+.chap button{width:100%;text-align:left;font-size:14px;font-weight:500;color:var(--soft);padding:6px 0 4px;min-height:36px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+.chap button:hover,.chap [aria-current]{color:#fff}
+.chap [aria-current]{font-weight:700}
+.chap i{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.chap b{display:block;height:100%;width:0;background:var(--mint)}
+.say{display:flex;align-items:center;gap:28px;margin-top:10px;min-height:86px}
+.say div:first-child{flex:1}
+.say h2{margin:0;font:500 23px/1.25 Lora,Georgia,serif}
+.say p{margin:3px 0 0;color:#d5e1e9;max-width:78ch;text-wrap:pretty}
+.ctl{display:flex;align-items:center;gap:8px;flex:none}
+.ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid #5a778b;transition:background .2s}
+.ic:hover{background:rgba(255,255,255,.12)}.ic:disabled{opacity:.35;cursor:default}
+.ic svg{width:20px;height:20px;fill:currentColor}
+#play{width:54px;height:54px;background:#fff;color:var(--navy);border:0}#play:hover{background:var(--mint)}
+.txt{font-size:14px;font-weight:600;min-height:44px;padding:0 10px;white-space:nowrap;color:var(--soft)}.txt:hover{color:#fff}
+#rate{min-width:52px;padding:0 8px;border:1px solid #5a778b;border-radius:22px;color:#fff;font-variant-numeric:tabular-nums}#rate:hover{background:rgba(255,255,255,.12)}
+.foot{margin:6px 0 0;font-size:13px;color:#a9bdca}
+
+@media(max-width:760px){
+ .top{padding:4px 14px;gap:10px}.top img{height:40px}.top p{display:none}.top .cta{margin-left:auto;min-height:40px;padding:0 14px;font-size:14px}
+ main{padding:0}
+ .frame{border-radius:0;box-shadow:none}
+ .over{background:linear-gradient(180deg,rgba(8,28,45,.96),rgba(8,28,45,.9));gap:14px}
+ .over .row>*{flex:1 1 100%}
+ .panel{padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
+ .chap{gap:4px}.chap button{min-height:20px;padding:4px 0 6px}.chap span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .say{display:block;margin-top:2px;min-height:0}
+ .say div:first-child{min-height:112px}
+ .say h2{font-size:19px}.say p{font-size:15px;line-height:1.4}
+ .ctl{justify-content:center;margin-top:6px}.ctl #mode{margin-left:auto}#full{display:none}
+ .ic{width:44px;height:44px}#play{width:48px;height:48px}
+ .foot{font-size:13px;line-height:1.3;margin-top:4px;display:none}
+ body:not(.live) .foot{display:block}body:not(.live) .say{display:none}
+}
+@media(min-width:761px) and (max-width:980px){.say{gap:16px}.say h2{font-size:20px}.say p{font-size:15px}main{padding:12px 16px 10px}}
+@media(max-height:620px) and (min-width:761px){.foot{display:none}.panel{padding-top:6px}.say{min-height:82px;margin-top:2px}.top img{height:36px}}
+.foot a{color:inherit;white-space:nowrap}
+@media(max-height:480px) and (min-width:560px){
+ .top{display:none}
+ main{flex-direction:row;padding:0;max-width:none}
+ .frame{border-radius:0;box-shadow:none}
+ .over{padding:14px 24px;gap:10px}.over h1,.over h2{font-size:26px}.over p{font-size:15px;line-height:1.4}.over .cta,.over .ghost{min-height:44px;padding:0 16px;font-size:15px}
+ .over .row{gap:8px}.over .row>*{flex:0 1 auto}
+ .panel{width:256px;padding:12px 14px;display:flex;flex-direction:column}
+ .chap{gap:4px}.chap button{min-height:16px;padding:2px 0}.chap span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .say{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:6px;min-height:0}
+ .say div:first-child{flex:1;min-height:0;overflow:auto}
+ .say h2{font-size:18px}.say p{font-size:14px;line-height:1.4}
+ .ctl{justify-content:flex-start;margin:0;gap:6px}.ctl .txt{padding:0;font-size:13px}.ctl #mode{margin-left:auto;white-space:normal;text-align:right;line-height:1.2}#rate{min-width:38px;min-height:40px}#full{display:none}
+ .ic{width:40px;height:40px}#play{width:44px;height:44px}
+ .foot{display:none;font-size:13px;line-height:1.35}
+ body:not(.live) .foot{display:block}body:not(.live) .say{display:none}
+}
+/* Eingebettet auf der Website: kein eigener Kopf, füllt den Kasten */
+.embed .top{display:none}.embed .foot a,.embed .dot{display:none}
+@media(min-width:761px){.embed main{padding:22px 24px 14px;max-width:none}.embed .panel{max-width:1240px;margin:0 auto}}
+@media(max-width:760px){.embed .foot{display:none!important}}
+</style>
+</head>
+<body>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.className='embed'</script>
+<header class="top"><a href="../produkttour.html" aria-label="Back to the website" style="display:flex"><img src="logo-wide.webp" alt="BEAT, Bedside Education and Teaching" width="54" height="46"></a><p>Specialty training</p><a class="cta" href="mailto:support@beat.education?subject=BEAT%20demo%3A%20specialty%20training">Request a demo</a></header>
+<main>
+ <div class="stage" id="stage">
+  <div class="frame" id="frame">
+   <iframe id="app" src="app.html?v=7bd32073" title="BEAT application with fictional data" tabindex="-1"></iframe>
+   <section class="over" id="cover">
+    <h1>Who can do what? And who still needs what?</h1>
+    <p>Follow a training supervisor through BEAT. Watch, or click through it yourself.</p>
+    <div class="row"><button class="cta" id="start" aria-busy="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Loading demo</span></button><button class="ghost" id="self">Click yourself</button></div>
+   </section>
+   <section class="over" id="end" hidden>
+    <h2>From counting to competence.</h2>
+    <p>Training you can see and steer. In 20 minutes we go through an example from your department, free of charge and without obligation.</p>
+    <div class="row"><a class="cta" href="mailto:support@beat.education?subject=BEAT%20demo%3A%20specialty%20training">Request a demo</a><button class="ghost" id="free">Explore freely</button><button class="ghost" id="again">Watch again</button></div>
+    <p class="mail">support@beat.education <button id="copy">Copy address</button></p>
+   </section>
+   <div class="note" id="note" role="status" hidden></div>
+  </div>
+ </div>
+ <div class="panel">
+  <ol class="chap" id="chap"></ol>
+  <div class="say">
+   <div aria-live="polite"><h2 id="title">Six chapters, just over three minutes</h2><p id="text">Pause at any time, jump between chapters, or click the highlighted spot.</p></div>
+   <div class="ctl">
+    <button class="ic" id="prev" aria-label="Back" disabled><svg viewBox="0 0 24 24"><path d="M15.5 5v14L6 12z"/></svg></button>
+    <button class="ic" id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="pp" d="M8 5v14l11-7z"/></svg></button>
+    <button class="ic" id="next" aria-label="Next" disabled><svg viewBox="0 0 24 24"><path d="M8.500 5v14L18 12z"/></svg></button>
+    <button class="txt" id="rate" aria-label="Speed: normal">1×</button>
+    <button class="txt" id="mode">Explore freely</button>
+    <button class="ic" id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+   </div>
+  </div>
+  <p class="foot">Real BEAT interface. Department, people and data are fictional, the dictation is simulated. The review record and a few labels are still in German in the app; they are translated here. Available functions depend on licence and modules. <a href="https://beat.education/impressum.html">Legal notice (DE)</a><span class="dot"> · </span><a href="https://beat.education/datenschutz.html">Privacy policy (DE)</a></p>
+ </div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),app=$('app'),frame=$('frame'),stage=$('stage');
+const CH=['Overview','Feedback','Team','Progress','Review','Department'];
+$('chap').innerHTML=CH.map((c,i)=>`<li><button data-c="${i}"><span>${c}</span><i><b></b></i></button></li>`).join('');
+const seg=[...document.querySelectorAll('.chap b')],chb=[...document.querySelectorAll('.chap button')];
+let ready=false,info=null,cur=-1,playing=false,free=false,ended=false,rect=null,L={w:1120,h:700,s:1},pend=null,noteT;
+const send=(beatCmd,x={})=>app.contentWindow.postMessage({beatCmd,...x},'*');
+
+const layout=()=>{
+  const W=stage.clientWidth,H=stage.clientHeight,small=innerWidth<=760||innerHeight<=480;let w=W,h=H;
+  if(!small){h=Math.min(H,W/1.5);w=Math.min(W,h*2.05)}
+  frame.style.width=w+'px';frame.style.height=h+'px';
+  const lw=small?Math.max(390,Math.min(630,Math.round(w/.88))):Math.max(1040,Math.min(1180,Math.round(w)));
+  L={w:lw,h:Math.round(lw*h/w),s:w/lw,small};
+  app.style.width=L.w+'px';app.style.height=L.h+'px';camera();
+};
+// Kamera: fährt an die Stelle heran, um die es gerade geht
+const camera=()=>{
+  let z=1,x=0,y=0;const r=rect;
+  if(r&&!free&&!ended&&!L.small){
+    z=Math.max(1,Math.min(1.75,1.3/L.s,.9*L.w/r.w,.78*L.h/r.h));if(z<1.06)z=1;
+    const vw=L.w/z,vh=L.h/z;x=Math.max(0,Math.min(L.w-vw,r.x+r.w/2-vw/2));y=Math.max(0,Math.min(L.h-vh,r.y+r.h/2-vh/2));
+  }
+  app.style.transform=`scale(${L.s*z}) translate(${-x}px,${-y}px)`;
+};
+const fill=(ms,cont)=>{ // Fortschritt je Kapitel nach Lesezeit
+  if(cur<0)return;const st=info.steps,ch=st[cur].ch;const w0=getComputedStyle(seg[ch]).width;
+  seg.forEach((b,c)=>{b.style.transition='none';if(c!==ch)b.style.width=c<ch||ended?'100%':'0'});
+  const all=st.filter(s=>s.ch===ch),tot=all.reduce((a,s)=>a+s.ms,0),k=cur-st.findIndex(s=>s.ch===ch);
+  const a=all.slice(0,k).reduce((q,s)=>q+s.ms,0)/tot*100,e=a+all[k].ms/tot*100,b=seg[ch];if(cont)b.style.width=w0;else b.style.width=a+'%';
+  if(ms&&playing){void b.offsetWidth;b.style.transition=`width ${ms}ms linear`;b.style.width=e+'%'}else b.style.width=(playing?a:e)+'%';
+  chb.forEach((x,c)=>c===ch&&!ended?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current'));
+};
+const ui=()=>{
+  $('pp').setAttribute('d',playing?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5v14l11-7z');$('play').setAttribute('aria-label',playing?'Pause':'Play');
+  const on=cur>=0&&!free&&!ended;$('prev').disabled=!on||cur===0;$('next').disabled=!on;$('rate').hidden=free;$('mode').textContent=free?'Back to the tour':'Explore freely';
+};
+const caption=(t,p)=>{$('title').textContent=t;$('text').textContent=p};
+const note=m=>{const n=$('note');n.textContent=m;n.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>n.hidden=true,3800)};
+const begin=(cmd,x)=>{if(!ready){pend=[cmd,x];return}ended=free=false;$('cover').hidden=$('end').hidden=true;document.body.classList.add('live');requestAnimationFrame(layout);playing=x.play??playing;ui();send(cmd,x)};
+const start=p=>begin('goto',{i:0,play:p});
+const toFree=()=>{if(!ready)return;$('cover').hidden=$('end').hidden=true;document.body.classList.add('live');ended=false;free=true;playing=false;rect=null;send('free');camera();layout();ui();chb.forEach(x=>x.removeAttribute('aria-current'));seg.forEach(b=>{b.style.transition='none';b.style.width='0'});caption('Now it is all yours','Open people, sort the list, hold a review. Everything stays in your browser and changes nothing.')};
+
+addEventListener('message',e=>{
+  const m=e.data;if(e.source!==app.contentWindow||!m||!m.beat)return;
+  if(m.type==='ready'){ready=true;info=m;const s=$('start');s.removeAttribute('aria-busy');s.lastElementChild.textContent='Start demo';if(pend){const p=pend;pend=null;begin(...p)}}
+  if(m.type==='step'){cur=m.i;caption(m.title,m.text);ui();fill(0)}
+  if(m.type==='dwell')fill(m.ms,m.cont);
+  if(m.type==='rect'&&!free){rect=m;camera()}
+  if(m.type==='state'&&!free&&!ended){const was=playing;playing=m.playing;ui();if(was&&!playing){const b=seg[info.steps[cur]?.ch];if(b){const w=getComputedStyle(b).width;b.style.transition='none';b.style.width=w}}}
+  if(m.type==='end'&&!free){ended=true;playing=false;rect=null;camera();fill(0);seg.forEach(b=>b.style.width='100%');$('end').hidden=false;document.body.classList.remove('live');caption('That was BEAT for training supervisors','You can reopen any chapter above.');ui()}
+  if(m.type==='notice')note({staff:'Staff management is hidden in this demo.',settings:'Settings are hidden in this demo.',report:'BEAT creates Excel and PDF reports in live use. They are switched off in the demo.',header:'This area is hidden in the demo.'}[m.what]);
+  if(m.type==='key')key(m.key);
+});
+const toggle=()=>{if(free||ended||cur<0)return start(true);if(playing){send('pause')}else{playing=true;send('play');ui()}};
+const key=k=>{if(k===' ')toggle();else if(cur>=0&&!free&&!ended)send(k==='ArrowRight'?'next':'prev')};
+$('start').onclick=()=>start(true);$('self').onclick=()=>start(false);$('again').onclick=()=>start(true);
+$('play').onclick=toggle;$('next').onclick=()=>send('next');$('prev').onclick=()=>send('prev');
+const RATES=[1,1.5,2];let rate=1;
+$('rate').onclick=()=>{rate=RATES[(RATES.indexOf(rate)+1)%3];const t=String(rate)+'×';$('rate').textContent=t;$('rate').setAttribute('aria-label','Speed: '+(rate===1?'normal':t));send('rate',{r:rate})};
+$('mode').onclick=()=>free?start(false):toFree();$('free').onclick=toFree;
+$('chap').onclick=e=>{const b=e.target.closest('button');if(b)begin('chapter',{ch:+b.dataset.c,play:!$('cover').hidden||ended||free?true:playing})};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText('support@beat.education');$('copy').textContent='Copied'}catch{note('support@beat.education')}};
+if(document.fullscreenEnabled)$('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>note('Full screen is not available here.'))};else $('full').hidden=true;
+addEventListener('keydown',e=>{if([' ','ArrowRight','ArrowLeft'].includes(e.key)&&!(e.key===' '&&e.target.closest('button,a'))){e.preventDefault();key(e.key)}});
+const ro=new ResizeObserver(layout);ro.observe(stage);layout();ui();
+// Eingebettet: die Website startet und hält an
+if(document.documentElement.className==='embed'){
+  addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.beatPlayer==='pause'&&playing)send('pause')});
+  start(true);const t=setInterval(()=>{if(cur>=0){clearInterval(t);parent.postMessage({beatPlayer:'live'},'*')}},60);
+}
+// Die App kann vor diesem Skript fertig sein: nachfragen, bis sie antwortet
+const hi=setInterval(()=>ready?clearInterval(hi):send('hello'),200);
+}
+</script>
+</body>
+</html>
